@@ -4,10 +4,7 @@ An end-to-end Machine Learning application that predicts student final exam scor
 
 ---
 
-## Live Links
 
-- **GitHub Repository**: https://github.com/RishavSingh04/studentmarkpredictor
-- **Live Browser App (GitHub Pages)**: https://rishavsingh04.github.io/studentmarkpredictor/
 
 ---
 
