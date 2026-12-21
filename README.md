@@ -1,6 +1,6 @@
 # Student Performance Prediction System
 
-An end-to-end Machine Learning application that predicts student final exam scores (`0–100`) from study habits, attendance, prior academic performance, sleep, and support factors. Built with **Python**, **Scikit-learn**, **Pandas**, **Plotly**, **Seaborn**, and **Streamlit**, alongside a static browser-ready **GitHub Pages** web app (`index.html`) powered by the exact exported Scikit-learn model weights.
+An end-to-end Machine Learning application that predicts student final exam scores (`0–100`) from study habits, attendance, prior academic performance, sleep, and support factors. Built with **Python**, **Scikit-learn**, **Pandas**, **Plotly**, **Seaborn**, and **Streamlit**, alongside a static browser-ready **GitHub Pages** web app (`docs/index.html`) powered by the exact exported Scikit-learn model weights.
 
 ---
 ## Live Links
@@ -78,8 +78,9 @@ studentmarkpredictor/
 ├── app.py                         # Streamlit web application
 ├── ui_theme.py                    # Modular CSS & reusable UI components
 ├── train_model.py                 # Preprocessing, training & evaluation script
-├── index.html                     # Static browser app for GitHub Pages
-├── web_data.js                    # Exported Scikit-learn weights, metrics & records
+├── docs/
+│   ├── index.html                 # Static browser app for GitHub Pages
+│   └── web_data.js                # Exported Scikit-learn weights, metrics & records
 ├── student_performance.csv        # 1,000-record dataset
 ├── model.joblib                   # Persisted best Scikit-learn pipeline
 ├── metrics.json                   # Saved evaluation metrics & feature weights
