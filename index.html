@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance Prediction System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="./web_data.js"></script>
+  <style>
+    :root {
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --ink: #0F172A;
+      --text-sec: #334155;
+      --muted: #64748B;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-soft: #EFF6FF;
+      --accent-border: #BFDBFE;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(#CBD5E1 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .display-font {
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans', sans-serif;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.75rem 2.25rem 3rem;
+    }
+
+    @media (max-width: 768px) {
+      .page-shell { padding: 1.1rem 1rem 2rem; }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top Executive Header */
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    h1.title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0.2rem 0 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 0.95rem;
+      font-size: 0.8rem;
+      color: var(--text-sec);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16A34A;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    /* Navigation Bar */
+    .nav-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .nav-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      background: var(--surface);
+      padding: 0.3rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Plus Jakarta Sans', 'IBM Plex Sans', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .nav-btn:hover { color: var(--ink); background: var(--surface-subtle); }
+    .nav-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .preset-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .preset-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 0.2rem;
+    }
+    .preset-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.38rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Full-width balanced grid */
+    .predict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 980px) {
+      .predict-grid, .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem 1.45rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.05rem 1.2rem;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.35rem; }
+    .kpi-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+    .kpi-delta { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .section-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 0.15rem; color: var(--ink); }
+    .section-caption { font-size: 0.83rem; color: var(--muted); margin: 0; }
+
+    /* Form Controls */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.05rem 1.35rem;
+      margin-bottom: 1.15rem;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: 1.5fr 0.8fr 0.7fr 0.9fr;
+      gap: 0.75rem;
+      margin-bottom: 1.05rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    @media (max-width: 600px) {
+      .form-grid-2, .form-grid-3, .form-grid-4 { grid-template-columns: 1fr; }
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.48rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); background: var(--surface); }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-sec);
+      margin-bottom: 0.4rem;
+    }
+    .field label span.val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+    select:focus { border-color: var(--accent); background: var(--surface); }
+
+    .btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #FFFFFF; }
+
+    /* Prediction Output */
+    .pred-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .pred-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+    .pred-score {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .pred-denom { font-size: 1.15rem; font-weight: 600; color: #94A3B8; }
+    .pred-meta { font-size: 0.83rem; color: var(--muted); margin-top: 0.6rem; }
+
+    .rec-header {
+      margin-top: 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #F1F5F9;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.65rem;
+    }
+    .rec-list { list-style: none; padding: 0; margin: 0; }
+    .rec-item {
+      display: flex;
+      gap: 0.55rem;
+      padding: 0.6rem 0.8rem;
+      background: var(--surface-subtle);
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-sec);
+      margin-bottom: 0.45rem;
+    }
+    .rec-arrow { color: var(--accent); font-weight: 700; }
+
+    /* Factor Impact Bars */
+    .factor-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 64px;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.82rem;
+    }
+    .factor-name { color: var(--text-sec); font-weight: 500; }
+    .factor-track {
+      height: 8px;
+      background: #F1F5F9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .factor-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .factor-val {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-sec);
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    td {
+      padding: 0.58rem 0.75rem;
+      border-bottom: 1px solid #F1F5F9;
+      color: var(--text-sec);
+    }
+    tr:hover td { background: var(--surface-subtle); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Executive Header -->
+    <header class="top-bar">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">Student Performance Prediction System</h1>
+          <p class="subtitle">Real-time academic score forecasting, cohort diagnostics, and ML evaluation.</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="model-pill">
+          <span class="status-dot"></span>
+          <strong id="pill-model">Linear Regression</strong>
+          <span style="color:#CBD5E1;">|</span>
+          <span class="mono" id="pill-r2">R² 0.903</span>
+          <span style="color:#CBD5E1;">·</span>
+          <span class="mono" id="pill-mae">MAE ±2.53</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation + Quick Scenarios -->
+    <div class="nav-wrap">
+      <nav class="nav-bar" role="tablist" aria-label="Views">
+        <button class="nav-btn active" data-view="predict">Predict</button>
+        <button class="nav-btn" data-view="analytics">Analytics</button>
+        <button class="nav-btn" data-view="evaluation">Model Evaluation</button>
+        <button class="nav-btn" data-view="batch">Batch CSV</button>
+      </nav>
+
+      <div class="preset-bar" id="preset-bar">
+        <span class="preset-label">Scenarios:</span>
+        <button class="preset-btn" data-preset="top">Top Performer</button>
+        <button class="preset-btn" data-preset="avg">Average Student</button>
+        <button class="preset-btn" data-preset="risk">At-Risk Profile</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: PREDICT -->
+    <section id="view-predict" class="view active">
+      <div class="predict-grid">
+        <!-- Left Column: Profile Inputs + Factor Breakdown -->
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Student Profile</h2>
+                <p class="section-caption">Enter student details and adjust academic indicators.</p>
+              </div>
+              <div style="display:flex; gap:0.5rem;">
+                <button class="btn" id="reset-btn">Reset</button>
+                <button class="btn btn-primary" id="save-pred-btn">Save Prediction</button>
+              </div>
+            </div>
+
+            <div class="form-grid-4">
+              <div class="field">
+                <label>Student Name</label>
+                <input type="text" id="in-name" placeholder="e.g. Aarav Sharma" />
+              </div>
+              <div class="field">
+                <label>Class</label>
+                <input type="text" id="in-class" placeholder="e.g. 12th" />
+              </div>
+              <div class="field">
+                <label>Section</label>
+                <input type="text" id="in-section" placeholder="e.g. A" />
+              </div>
+              <div class="field">
+                <label>Roll No.</label>
+                <input type="text" id="in-roll" placeholder="e.g. 104" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Hours Studied / Day <span class="val" id="val-hours">5.50</span></label>
+                <input type="range" id="in-hours" min="1" max="10" step="0.5" value="5.5" />
+              </div>
+              <div class="field">
+                <label>Sleep Hours / Night <span class="val" id="val-sleep">7.50</span></label>
+                <input type="range" id="in-sleep" min="4" max="9.5" step="0.5" value="7.5" />
+              </div>
+              <div class="field">
+                <label>Attendance (%) <span class="val" id="val-attendance">85</span></label>
+                <input type="range" id="in-attendance" min="50" max="100" step="1" value="85" />
+              </div>
+              <div class="field">
+                <label>Practice Tests <span class="val" id="val-tests">5</span></label>
+                <input type="range" id="in-tests" min="0" max="10" step="1" value="5" />
+              </div>
+              <div class="field">
+                <label>Previous Exam Score <span class="val" id="val-prev">72</span></label>
+                <input type="range" id="in-prev" min="35" max="98" step="1" value="72" />
+              </div>
+              <div class="field">
+                <label>Tutoring / Month <span class="val" id="val-tutor">2</span></label>
+                <input type="range" id="in-tutor" min="0" max="5" step="1" value="2" />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label>Extracurricular</label>
+                <select id="in-extra">
+                  <option value="Yes" selected>Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Internet Access</label>
+                <select id="in-internet">
+                  <option value="Yes" selected>Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Parental Support</label>
+                <select id="in-support">
+                  <option value="High" selected>High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;">
+            <div class="card-header" style="margin-bottom:0.85rem; padding-bottom:0.65rem;">
+              <div>
+                <h2 class="section-title">Live Feature Impact Breakdown</h2>
+                <p class="section-caption">Contribution of each input relative to the cohort baseline.</p>
+              </div>
+            </div>
+            <div id="factor-breakdown"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Prediction Output + Benchmark Chart -->
+        <div class="col-stack">
+          <div class="card">
+            <div class="pred-top">
+              <div>
+                <span class="pred-badge" id="pred-badge">Excellent · Grade A</span>
+                <div class="pred-score">
+                  <span id="pred-score">89.5</span> <span class="pred-denom">/ 100</span>
+                </div>
+                <div class="pred-meta" id="pred-meta"></div>
+              </div>
+              <svg width="136" height="136" viewBox="0 0 136 136" aria-label="Predicted score ring">
+                <circle cx="68" cy="68" r="54" fill="none" stroke="#F1F5F9" stroke-width="11" />
+                <circle id="ring-progress" cx="68" cy="68" r="54" fill="none" stroke="#16A34A"
+                  stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="339.292" stroke-dashoffset="35"
+                  transform="rotate(-90 68 68)" style="transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;" />
+                <text id="ring-text" x="68" y="65" text-anchor="middle" dominant-baseline="central"
+                  font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800" fill="#0F172A">90%</text>
+                <text x="68" y="86" text-anchor="middle" font-family="IBM Plex Sans, sans-serif"
+                  font-size="10" font-weight="600" fill="#64748B">SCORE</text>
+              </svg>
+            </div>
+            <div class="rec-header">Actionable Recommendations</div>
+            <ul class="rec-list" id="rec-list"></ul>
+          </div>
+
+          <div class="card" style="flex:1;">
+            <div id="chart-benchmark" style="height:245px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Named Predictions Table -->
+      <div class="card" style="margin-top:1.25rem;">
+        <div class="card-header" style="margin-bottom:0.85rem; padding-bottom:0.75rem;">
+          <div>
+            <h2 class="section-title">Saved Student Predictions <span class="mono" id="saved-count" style="color:var(--accent); font-size:0.88rem;">(0)</span></h2>
+            <p class="section-caption">Named predictions stored locally in your browser. Export anytime as CSV.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn" id="export-saved-btn">Export Saved CSV</button>
+            <button class="btn" id="clear-saved-btn">Clear All</button>
+          </div>
+        </div>
+        <div id="saved-empty" style="font-size:0.85rem; color:var(--muted); padding:0.5rem 0;">
+          No saved predictions yet. Enter a student name, class, and section above, then click <strong>Save Prediction</strong>.
+        </div>
+        <div class="table-wrap" id="saved-table-wrap" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Student Name</th><th>Class</th><th>Section</th><th>Roll No.</th>
+                <th>Study Hrs</th><th>Attendance</th><th>Prev Score</th>
+                <th>Predicted Score</th><th>Grade</th><th>Saved At</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="saved-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ANALYTICS -->
+    <section id="view-analytics" class="view">
+      <div class="card filter-bar">
+        <div class="field" style="min-width:180px;">
+          <label>Parental Support</label>
+          <select id="filter-support">
+            <option value="ALL" selected>All Levels</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="field" style="min-width:180px;">
+          <label>Extracurricular</label>
+          <select id="filter-extra">
+            <option value="ALL" selected>All</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div style="font-size:0.84rem; color:var(--muted);">
+          Filter the 1,000-student cohort to inspect study patterns and score distributions.
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Filtered Students</div>
+          <div class="kpi-value" id="kpi-count">1,000</div>
+          <div class="kpi-delta">of 1,000 total</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Average Final Score</div>
+          <div class="kpi-value" id="kpi-score">85.8</div>
+          <div class="kpi-delta">out of 100</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Study Hours</div>
+          <div class="kpi-value" id="kpi-hours">5.5 hrs</div>
+          <div class="kpi-delta">per day</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Attendance</div>
+          <div class="kpi-value" id="kpi-att">81.0%</div>
+          <div class="kpi-delta">class presence</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><div id="chart-scatter" style="height:345px;"></div></div>
+        <div class="card"><div id="chart-hist" style="height:345px;"></div></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Sample Cohort Records</h2>
+        <p class="section-caption" style="margin-bottom:0.85rem;">First 15 student records matching current filters.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Hours</th><th>Attendance</th><th>Prev Score</th>
+                <th>Sleep</th><th>Tests</th><th>Tutoring</th><th>Support</th><th>Final Score</th>
+              </tr>
+            </thead>
+            <tbody id="cohort-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MODEL EVALUATION -->
+    <section id="view-evaluation" class="view">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Selected Model</div>
+          <div class="kpi-value" id="eval-model">Linear Regression</div>
+          <div class="kpi-delta">Highest test R²</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Test R² Score</div>
+          <div class="kpi-value" id="eval-r2">0.9028</div>
+          <div class="kpi-delta">200 test samples</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mean Absolute Error</div>
+          <div class="kpi-value" id="eval-mae">2.53 pts</div>
+          <div class="kpi-delta">Average prediction error</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Root Mean Sq. Error</div>
+          <div class="kpi-value" id="eval-rmse">3.10 pts</div>
+          <div class="kpi-delta">Penalizes large errors</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h2 class="section-title" style="margin-bottom:0.75rem;">Model Comparison (80/20 Train–Test Split)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Model</th><th>R² Score</th><th>MAE (pts)</th><th>RMSE (pts)</th><th>Status</th></tr>
+            </thead>
+            <tbody id="eval-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><div id="chart-fi" style="height:360px;"></div></div>
+        <div class="card"><div id="chart-ap" style="height:360px;"></div></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BATCH CSV -->
+    <section id="view-batch" class="view">
+      <div class="card">
+        <h2 class="section-title">Batch Prediction via CSV</h2>
+        <p class="section-caption" style="margin-bottom:1rem;">
+          Upload a CSV file containing: <code>hours_studied, attendance_pct, previous_score, sleep_hours, practice_tests_completed, tutoring_sessions, extracurricular, internet_access, parental_support</code>
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; margin-bottom:1rem;">
+          <button class="btn" id="download-sample-btn">Download Sample Input CSV (10 rows)</button>
+          <input type="file" id="csv-file-input" accept=".csv" />
+        </div>
+        <div id="batch-status" style="font-size:0.86rem; color:var(--text-sec); margin-bottom:0.75rem;"></div>
+        <div id="batch-actions" style="display:none; margin-bottom:1rem;">
+          <button class="btn btn-primary" id="download-preds-btn">Download Predictions CSV</button>
+        </div>
+        <div class="table-wrap" id="batch-table-wrap" style="display:none;">
+          <table>
+            <thead id="batch-thead"></thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Student Performance Prediction System</span>
+      <span>Scikit-learn · Pandas · Plotly · Static Browser &amp; Streamlit App</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const APP = window.APP_DATA;
+      if (!APP) {
+        document.body.innerHTML = "<p style='padding:2rem;'>Error: web_data.js not loaded.</p>";
+        return;
+      }
+
+      const { model, metrics, cohort_avg, records } = APP;
+      const bestStats = metrics.models[metrics.best_model];
+
+      document.getElementById("pill-model").textContent = metrics.best_model;
+      document.getElementById("pill-r2").textContent = `R² ${bestStats.r2.toFixed(3)}`;
+      document.getElementById("pill-mae").textContent = `MAE ±${bestStats.mae.toFixed(2)}`;
+
+      function predictWithBreakdown(inp) {
+        const features = [];
+        const numContribs = [];
+        model.numeric_features.forEach((col, i) => {
+          const z = (Number(inp[col]) - model.scaler_mean[i]) / model.scaler_scale[i];
+          features.push(z);
+          numContribs.push({ label: col.replace(/_/g, " "), delta: z * model.coef[i] });
+        });
+        model.categorical_features.forEach((col, i) => {
+          model.categories[i].forEach((cat) => {
+            features.push(inp[col] === cat ? 1.0 : 0.0);
+          });
+        });
+        let y = model.intercept;
+        for (let i = 0; i < features.length; i++) {
+          y += features[i] * model.coef[i];
+        }
+        return { score: Math.max(0, Math.min(100, y)), contribs: numContribs };
+      }
+
+      function classify(score) {
+        if (score >= 85) return ["Excellent · Grade A", "#15803D", "#DCFCE7"];
+        if (score >= 70) return ["Good · Grade B", "#1D4ED8", "#DBEAFE"];
+        if (score >= 55) return ["Average · Grade C", "#D97706", "#FEF3C7"];
+        return ["Needs Improvement · Grade D", "#DC2626", "#FEE2E2"];
+      }
+
+      function getRecommendations(inp) {
+        const tips = [];
+        if (inp.hours_studied < 4.0) tips.push("Increase daily study time toward 4–6 hours using focused study blocks.");
+        if (inp.attendance_pct < 80.0) tips.push("Raise class attendance above 85% to avoid missing core lectures.");
+        if (inp.sleep_hours < 6.5) tips.push("Aim for 7–8 hours of sleep per night to improve retention and focus.");
+        if (inp.practice_tests_completed < 4) tips.push("Complete at least 5 practice tests to strengthen exam familiarity.");
+        if (inp.tutoring_sessions === 0 && inp.previous_score < 65) tips.push("Schedule 1–2 tutoring sessions per month to reinforce fundamentals.");
+        if (!tips.length) tips.push("Strong study routine. Maintain consistency and review weak topics weekly.");
+        return tips;
+      }
+
+      const plotlyBase = {
+        font: { family: "IBM Plex Sans, -apple-system, sans-serif", color: "#334155", size: 12 },
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        margin: { t: 64, b: 44, l: 56, r: 18 },
+        xaxis: { gridcolor: "#F1F5F9", zerolinecolor: "#E2E8F0", automargin: true },
+        yaxis: { gridcolor: "#F1F5F9", zerolinecolor: "#E2E8F0", automargin: true },
+      };
+
+      const inputs = {
+        hours: document.getElementById("in-hours"),
+        sleep: document.getElementById("in-sleep"),
+        attendance: document.getElementById("in-attendance"),
+        tests: document.getElementById("in-tests"),
+        prev: document.getElementById("in-prev"),
+        tutor: document.getElementById("in-tutor"),
+        extra: document.getElementById("in-extra"),
+        internet: document.getElementById("in-internet"),
+        support: document.getElementById("in-support"),
+      };
+
+      const presets = {
+        top: { hours: 8.5, sleep: 7.5, attendance: 95, tests: 9, prev: 88, tutor: 3, extra: "Yes", internet: "Yes", support: "High" },
+        avg: { hours: 5.5, sleep: 7.5, attendance: 85, tests: 5, prev: 72, tutor: 2, extra: "Yes", internet: "Yes", support: "High" },
+        risk: { hours: 2.0, sleep: 5.0, attendance: 62, tests: 1, prev: 48, tutor: 0, extra: "No", internet: "No", support: "Low" },
+      };
+
+      function applyValues(v) {
+        inputs.hours.value = v.hours;
+        inputs.sleep.value = v.sleep;
+        inputs.attendance.value = v.attendance;
+        inputs.tests.value = v.tests;
+        inputs.prev.value = v.prev;
+        inputs.tutor.value = v.tutor;
+        inputs.extra.value = v.extra;
+        inputs.internet.value = v.internet;
+        inputs.support.value = v.support;
+        updatePredict();
+      }
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyValues(presets[btn.dataset.preset]));
+      });
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        document.getElementById("in-name").value = "";
+        document.getElementById("in-class").value = "";
+        document.getElementById("in-section").value = "";
+        document.getElementById("in-roll").value = "";
+        applyValues(presets.avg);
+      });
+
+      // Named Predictions Storage (localStorage)
+      const STORAGE_KEY = "student_saved_predictions_v1";
+      function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+      function loadSaved() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        } catch {
+          return [];
+        }
+      }
+      function persistSaved(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+      function renderSavedTable() {
+        const list = loadSaved();
+        document.getElementById("saved-count").textContent = `(${list.length})`;
+        const emptyEl = document.getElementById("saved-empty");
+        const wrapEl = document.getElementById("saved-table-wrap");
+        if (!list.length) {
+          emptyEl.style.display = "block";
+          wrapEl.style.display = "none";
+          return;
+        }
+        emptyEl.style.display = "none";
+        wrapEl.style.display = "block";
+        document.getElementById("saved-tbody").innerHTML = list.map((item, idx) => `
+          <tr>
+            <td><strong>${esc(item.student_name)}</strong></td>
+            <td>${esc(item.student_class) || "—"}</td>
+            <td>${esc(item.section) || "—"}</td>
+            <td class="mono">${esc(item.roll_no) || "—"}</td>
+            <td class="mono">${item.hours_studied}</td>
+            <td class="mono">${item.attendance_pct}%</td>
+            <td class="mono">${item.previous_score}</td>
+            <td class="mono"><strong>${item.predicted_score}</strong></td>
+            <td>${item.predicted_grade}</td>
+            <td class="mono" style="font-size:0.78rem; color:var(--muted);">${item.saved_at}</td>
+            <td><button class="btn" style="padding:0.2rem 0.5rem; font-size:0.75rem;" data-del-idx="${idx}">Remove</button></td>
+          </tr>`).join("");
+        document.querySelectorAll("[data-del-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const updated = loadSaved();
+            updated.splice(Number(btn.dataset.delIdx), 1);
+            persistSaved(updated);
+            renderSavedTable();
+          });
+        });
+      }
+
+      document.getElementById("save-pred-btn").addEventListener("click", () => {
+        const nameInput = document.getElementById("in-name");
+        const studentName = nameInput.value.trim();
+        if (!studentName) {
+          nameInput.focus();
+          nameInput.style.borderColor = "#DC2626";
+          setTimeout(() => { nameInput.style.borderColor = ""; }, 1500);
+          return;
+        }
+        const inp = {
+          hours_studied: Number(inputs.hours.value),
+          attendance_pct: Number(inputs.attendance.value),
+          previous_score: Number(inputs.prev.value),
+          sleep_hours: Number(inputs.sleep.value),
+          practice_tests_completed: Number(inputs.tests.value),
+          tutoring_sessions: Number(inputs.tutor.value),
+          extracurricular: inputs.extra.value,
+          internet_access: inputs.internet.value,
+          parental_support: inputs.support.value,
+        };
+        const { score } = predictWithBreakdown(inp);
+        const [grade] = classify(score);
+        const record = {
+          student_name: studentName,
+          student_class: document.getElementById("in-class").value.trim(),
+          section: document.getElementById("in-section").value.trim(),
+          roll_no: document.getElementById("in-roll").value.trim(),
+          ...inp,
+          predicted_score: Number(score.toFixed(1)),
+          predicted_grade: grade,
+          saved_at: new Date().toLocaleString(),
+        };
+        const list = loadSaved();
+        list.unshift(record);
+        persistSaved(list);
+        renderSavedTable();
+      });
+
+      document.getElementById("export-saved-btn").addEventListener("click", () => {
+        const list = loadSaved();
+        if (!list.length) return;
+        const cols = [
+          "student_name", "student_class", "section", "roll_no",
+          "hours_studied", "attendance_pct", "previous_score", "sleep_hours",
+          "practice_tests_completed", "tutoring_sessions", "extracurricular",
+          "internet_access", "parental_support", "predicted_score", "predicted_grade", "saved_at"
+        ];
+        const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = [cols.join(","), ...list.map((r) => cols.map((c) => csvEscape(r[c])).join(","))];
+        downloadText("saved_student_predictions.csv", lines.join("\n"));
+      });
+
+      document.getElementById("clear-saved-btn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        renderSavedTable();
+      });
+
+      function updatePredict() {
+        document.getElementById("val-hours").textContent = Number(inputs.hours.value).toFixed(2);
+        document.getElementById("val-sleep").textContent = Number(inputs.sleep.value).toFixed(2);
+        document.getElementById("val-attendance").textContent = Number(inputs.attendance.value).toFixed(0);
+        document.getElementById("val-tests").textContent = inputs.tests.value;
+        document.getElementById("val-prev").textContent = inputs.prev.value;
+        document.getElementById("val-tutor").textContent = inputs.tutor.value;
+
+        const inp = {
+          hours_studied: Number(inputs.hours.value),
+          attendance_pct: Number(inputs.attendance.value),
+          previous_score: Number(inputs.prev.value),
+          sleep_hours: Number(inputs.sleep.value),
+          practice_tests_completed: Number(inputs.tests.value),
+          tutoring_sessions: Number(inputs.tutor.value),
+          extracurricular: inputs.extra.value,
+          internet_access: inputs.internet.value,
+          parental_support: inputs.support.value,
+        };
+
+        const { score, contribs } = predictWithBreakdown(inp);
+        const [label, color, bg] = classify(score);
+
+        const badge = document.getElementById("pred-badge");
+        badge.textContent = label;
+        badge.style.color = color;
+        badge.style.background = bg;
+
+        document.getElementById("pred-score").textContent = score.toFixed(1);
+        const diff = score - cohort_avg;
+        const diffStr = (diff >= 0 ? "+" : "") + diff.toFixed(1);
+        const low = Math.max(0, score - bestStats.mae).toFixed(1);
+        const high = Math.min(100, score + bestStats.mae).toFixed(1);
+        document.getElementById("pred-meta").innerHTML =
+          `<span class="mono">${diffStr} pts</span> vs. cohort average (${cohort_avg.toFixed(1)}) &nbsp;·&nbsp; Expected range: <span class="mono">${low}–${high}</span>`;
+
+        const circ = 2 * Math.PI * 54;
+        const offset = circ * (1 - score / 100);
+        const ring = document.getElementById("ring-progress");
+        ring.style.stroke = color;
+        ring.setAttribute("stroke-dashoffset", offset.toFixed(3));
+        document.getElementById("ring-text").textContent = `${Math.round(score)}%`;
+
+        document.getElementById("rec-list").innerHTML = getRecommendations(inp)
+          .map((t) => `<li class="rec-item"><span class="rec-arrow">→</span><span>${t}</span></li>`)
+          .join("");
+
+        // Factor Breakdown Bars
+        const maxAbs = Math.max(8, ...contribs.map((c) => Math.abs(c.delta)));
+        const niceNames = {
+          "hours studied": "Study Hours",
+          "attendance pct": "Attendance %",
+          "previous score": "Previous Score",
+          "sleep hours": "Sleep Duration",
+          "practice tests completed": "Practice Tests",
+          "tutoring sessions": "Tutoring",
+        };
+        document.getElementById("factor-breakdown").innerHTML = contribs
+          .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+          .map((c) => {
+            const pct = Math.min(100, Math.round((Math.abs(c.delta) / maxAbs) * 100));
+            const barColor = c.delta >= 0 ? "#1D4ED8" : "#DC2626";
+            const sign = c.delta >= 0 ? "+" : "";
+            return `
+              <div class="factor-row">
+                <span class="factor-name">${niceNames[c.label] || c.label}</span>
+                <div class="factor-track"><div class="factor-fill" style="width:${pct}%; background:${barColor};"></div></div>
+                <span class="factor-val" style="color:${barColor};">${sign}${c.delta.toFixed(1)} pts</span>
+              </div>`;
+          })
+          .join("");
+
+        if (window.Plotly) {
+          Plotly.react("chart-benchmark", [{
+            type: "bar",
+            orientation: "h",
+            x: [70.0, cohort_avg, 85.0, Number(score.toFixed(1))],
+            y: ["Grade B Cutoff", "Cohort Average", "Grade A Cutoff", "Predicted Score"],
+            marker: { color: ["#CBD5E1", "#94A3B8", "#64748B", color] },
+            text: ["70.0", cohort_avg.toFixed(1), "85.0", score.toFixed(1)],
+            textposition: "outside",
+          }], {
+            ...plotlyBase,
+            title: { text: "Cohort & Grade Benchmark", font: { size: 14, color: "#0F172A" } },
+            margin: { t: 44, b: 36, l: 118, r: 30 },
+            xaxis: { ...plotlyBase.xaxis, type: "linear", range: [0, 112], title: "Score (0–100)" },
+            showlegend: false,
+          }, { displayModeBar: false, responsive: true });
+        }
+      }
+
+      Object.values(inputs).forEach((el) => el.addEventListener("input", updatePredict));
+
+      function renderAnalytics() {
+        const sup = document.getElementById("filter-support").value;
+        const ext = document.getElementById("filter-extra").value;
+        const filtered = records.filter(
+          (r) => (sup === "ALL" || r.parental_support === sup) && (ext === "ALL" || r.extracurricular === ext)
+        );
+        const n = filtered.length || 1;
+        const avgScore = filtered.reduce((s, r) => s + r.final_score, 0) / n;
+        const avgHrs = filtered.reduce((s, r) => s + r.hours_studied, 0) / n;
+        const avgAtt = filtered.reduce((s, r) => s + r.attendance_pct, 0) / n;
+
+        document.getElementById("kpi-count").textContent = filtered.length.toLocaleString();
+        document.getElementById("kpi-score").textContent = avgScore.toFixed(1);
+        document.getElementById("kpi-hours").textContent = `${avgHrs.toFixed(1)} hrs`;
+        document.getElementById("kpi-att").textContent = `${avgAtt.toFixed(1)}%`;
+
+        document.getElementById("cohort-tbody").innerHTML = filtered.slice(0, 15).map((r) => `
+          <tr>
+            <td class="mono">${r.student_id}</td><td>${r.hours_studied}</td><td>${r.attendance_pct}%</td>
+            <td>${r.previous_score}</td><td>${r.sleep_hours}</td><td>${r.practice_tests_completed}</td>
+            <td>${r.tutoring_sessions}</td><td>${r.parental_support}</td><td><strong>${r.final_score}</strong></td>
+          </tr>`).join("");
+
+        if (window.Plotly) {
+          const colors = { High: "#1D4ED8", Medium: "#64748B", Low: "#CBD5E1" };
+          const traces = ["High", "Medium", "Low"].map((lvl) => {
+            const sub = filtered.filter((r) => r.parental_support === lvl);
+            return {
+              type: "scatter", mode: "markers", name: lvl,
+              x: sub.map((r) => Number(r.hours_studied)), y: sub.map((r) => Number(r.final_score)),
+              marker: { color: colors[lvl], opacity: 0.72, size: 6 },
+            };
+          });
+          Plotly.react("chart-scatter", traces, {
+            ...plotlyBase,
+            title: { text: "Hours Studied vs. Final Score", font: { size: 14, color: "#0F172A" }, y: 0.96 },
+            xaxis: { ...plotlyBase.xaxis, type: "linear", title: "Hours Studied / Day" },
+            yaxis: { ...plotlyBase.yaxis, type: "linear", title: "Final Score" },
+            legend: { orientation: "h", y: 1.05, x: 1, xanchor: "right" },
+          }, { displayModeBar: false, responsive: true });
+
+          Plotly.react("chart-hist", [{
+            type: "histogram",
+            x: filtered.map((r) => Number(r.final_score)),
+            nbinsx: 24,
+            marker: { color: "#1D4ED8", line: { color: "#FFFFFF", width: 1 } },
+          }], {
+            ...plotlyBase,
+            title: { text: "Distribution of Final Exam Scores", font: { size: 14, color: "#0F172A" }, y: 0.96 },
+            xaxis: { ...plotlyBase.xaxis, type: "linear", title: "Final Score" },
+            yaxis: { ...plotlyBase.yaxis, type: "linear", title: "Students" },
+          }, { displayModeBar: false, responsive: true });
+        }
+      }
+      document.getElementById("filter-support").addEventListener("change", renderAnalytics);
+      document.getElementById("filter-extra").addEventListener("change", renderAnalytics);
+
+      let evalRendered = false;
+      function renderEvaluation() {
+        if (evalRendered) return;
+        evalRendered = true;
+        document.getElementById("eval-model").textContent = metrics.best_model;
+        document.getElementById("eval-r2").textContent = bestStats.r2.toFixed(4);
+        document.getElementById("eval-mae").textContent = `${bestStats.mae.toFixed(2)} pts`;
+        document.getElementById("eval-rmse").textContent = `${bestStats.rmse.toFixed(2)} pts`;
+
+        const sorted = Object.entries(metrics.models).sort((a, b) => b[1].r2 - a[1].r2);
+        document.getElementById("eval-tbody").innerHTML = sorted.map(([name, st]) => `
+          <tr>
+            <td><strong>${name}</strong></td>
+            <td class="mono">${st.r2.toFixed(4)}</td>
+            <td class="mono">${st.mae.toFixed(4)}</td>
+            <td class="mono">${st.rmse.toFixed(4)}</td>
+            <td>${name === metrics.best_model ? "Active" : "Evaluated"}</td>
+          </tr>`).join("");
+
+        if (window.Plotly) {
+          const fi = metrics.feature_importance.slice(0, 10).slice().reverse();
+          Plotly.react("chart-fi", [{
+            type: "bar", orientation: "h",
+            x: fi.map((f) => Number(f.importance)),
+            y: fi.map((f) => f.feature),
+            marker: { color: "#1D4ED8" },
+          }], {
+            ...plotlyBase,
+            title: { text: `Top Feature Importances (${metrics.best_model})`, font: { size: 14, color: "#0F172A" }, y: 0.96 },
+            margin: { t: 54, b: 40, l: 165, r: 18 },
+            xaxis: { ...plotlyBase.xaxis, type: "linear", title: "Relative Weight" },
+          }, { displayModeBar: false, responsive: true });
+
+          Plotly.react("chart-ap", [
+            {
+              type: "scatter", mode: "markers", name: "Test Samples",
+              x: metrics.test_actual.map(Number), y: metrics.test_predicted.map(Number),
+              marker: { color: "#1D4ED8", opacity: 0.72, size: 6 },
+            },
+            {
+              type: "scatter", mode: "lines", name: "Ideal Fit",
+              x: [35, 100], y: [35, 100],
+              line: { color: "#0F172A", dash: "dash", width: 1.5 },
+            },
+          ], {
+            ...plotlyBase,
+            title: { text: "Actual vs. Predicted Scores (Test Set)", font: { size: 14, color: "#0F172A" }, y: 0.96 },
+            xaxis: { ...plotlyBase.xaxis, type: "linear", title: "Actual Score" },
+            yaxis: { ...plotlyBase.yaxis, type: "linear", title: "Predicted Score" },
+            legend: { orientation: "h", y: 1.05, x: 1, xanchor: "right" },
+          }, { displayModeBar: false, responsive: true });
+        }
+      }
+
+      const reqCols = [...model.numeric_features, ...model.categorical_features];
+      let latestBatchCsv = "";
+
+      document.getElementById("download-sample-btn").addEventListener("click", () => {
+        const rows = [reqCols.join(",")];
+        records.slice(0, 10).forEach((r) => rows.push(reqCols.map((c) => r[c]).join(",")));
+        downloadText("sample_students.csv", rows.join("\n"));
+      });
+
+      document.getElementById("csv-file-input").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const lines = reader.result.trim().split(/\r?\n/);
+          const headers = lines[0].split(",").map((h) => h.trim());
+          const missing = reqCols.filter((c) => !headers.includes(c));
+          const statusEl = document.getElementById("batch-status");
+          if (missing.length) {
+            statusEl.innerHTML = `<span style="color:#DC2626;">Missing required columns: ${missing.join(", ")}</span>`;
+            return;
+          }
+          const outRows = [];
+          for (let i = 1; i < lines.length; i++) {
+            if (!lines[i].trim()) continue;
+            const vals = lines[i].split(",").map((v) => v.trim());
+            const rowObj = {};
+            headers.forEach((h, idx) => { rowObj[h] = vals[idx]; });
+            const pred = predictWithBreakdown(rowObj).score;
+            rowObj.predicted_final_score = pred.toFixed(1);
+            rowObj.predicted_grade = classify(pred)[0];
+            outRows.push(rowObj);
+          }
+          const outHeaders = [...headers, "predicted_final_score", "predicted_grade"];
+          latestBatchCsv = [outHeaders.join(","), ...outRows.map((r) => outHeaders.map((h) => r[h]).join(","))].join("\n");
+          statusEl.innerHTML = `<span style="color:#15803D; font-weight:600;">Generated predictions for ${outRows.length} students.</span>`;
+          document.getElementById("batch-actions").style.display = "block";
+          document.getElementById("batch-table-wrap").style.display = "block";
+          document.getElementById("batch-thead").innerHTML = `<tr>${outHeaders.map((h) => `<th>${h}</th>`).join("")}</tr>`;
+          document.getElementById("batch-tbody").innerHTML = outRows.slice(0, 20)
+            .map((r) => `<tr>${outHeaders.map((h) => `<td>${r[h]}</td>`).join("")}</tr>`).join("");
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("download-preds-btn").addEventListener("click", () => {
+        if (latestBatchCsv) downloadText("student_predictions.csv", latestBatchCsv);
+      });
+
+      function downloadText(filename, text) {
+        const blob = new Blob([text], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.dataset.view;
+          document.getElementById(`view-${target}`).classList.add("active");
+          document.getElementById("preset-bar").style.display = target === "predict" ? "inline-flex" : "none";
+          if (target === "analytics") renderAnalytics();
+          if (target === "evaluation") renderEvaluation();
+          if (window.Plotly) {
+            setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
+          }
+        });
+      });
+
+      updatePredict();
+      renderSavedTable();
+    })();
+  </script>
+</body>
+</html>
