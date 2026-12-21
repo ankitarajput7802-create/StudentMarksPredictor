@@ -3,7 +3,10 @@
 An end-to-end Machine Learning application that predicts student final exam scores (`0–100`) from study habits, attendance, prior academic performance, sleep, and support factors. Built with **Python**, **Scikit-learn**, **Pandas**, **Plotly**, **Seaborn**, and **Streamlit**, alongside a static browser-ready **GitHub Pages** web app (`index.html`) powered by the exact exported Scikit-learn model weights.
 
 ---
+## Live Links
 
+- **GitHub Repository**: https://github.com/RishavSingh04/studentmarkpredictor
+- **Live Browser App (GitHub Pages)**: https://rishavsingh04.github.io/studentmarkpredictor/
 
 
 ---
